@@ -1,1 +1,39 @@
+-- 001_initial_schema.sql
+create table tenants (
+  id uuid primary key default uuid_generate_v4(),
+  name text not null,
+  settings jsonb default '{}',
+  created_at timestamp with time zone default now(),
+  updated_at timestamp with time zone default now()
+);
 
+create table leads (
+  id uuid primary key default uuid_generate_v4(),
+  tenant_id uuid references tenants(id) on delete cascade,
+  contact text not null,
+  name text,
+  status text default 'new',
+  score numeric default 0,
+  conversation_history jsonb default '[]',
+  metadata jsonb default '{}',
+  created_at timestamp with time zone default now()
+);
+
+create table events (
+  id uuid primary key default uuid_generate_v4(),
+  tenant_id uuid references tenants(id),
+  event_type text not null,
+  payload jsonb,
+  created_at timestamp with time zone default now()
+);
+
+create table agent_logs (
+  id uuid primary key default uuid_generate_v4(),
+  tenant_id uuid,
+  agent_type text,
+  action text,
+  result jsonb,
+  created_at timestamp with time zone default now()
+);
+
+-- Enable RLS later for multi-tenancy
